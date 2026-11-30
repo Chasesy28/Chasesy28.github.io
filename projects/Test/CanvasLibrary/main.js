@@ -8,7 +8,7 @@ fillScreen(canvas);
 fillScreenOnResize(canvas);
 
 function draw() {
-  setBackgroundColor(ctx, "firebrick");
+  setBackgroundColor(ctx, "bisque");
 
   rect(ctx, 50, 50, 200, 100, "blue");
   square(ctx, 300, 50, 100, "yellow");
