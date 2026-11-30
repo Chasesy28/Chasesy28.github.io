@@ -40,3 +40,15 @@ export function line(ctx, x1, y1, x2, y2, color, lineWidth = 1) {
   ctx.lineWidth = lineWidth;
   ctx.stroke();
 }
+
+export function polygon(ctx, points, color) {
+  if (points.length < 3) return;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
