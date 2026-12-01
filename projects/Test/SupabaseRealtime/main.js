@@ -83,6 +83,7 @@ startButton.addEventListener("click", async () => {
 
   player.name = usernameInput.value;
   player.color = colorInput.value;
+  player.health = 10;
 
   await myChannel.track({
     username: player.name,
@@ -204,7 +205,7 @@ function updateOtherPlayer({ payload }) {
 
 function damage(payload) {
   if (payload.target === player.name) {
-    player.takeDamage(payload.damage);
+    player.takeDamage(payload.damage, myChannel);
   }
 }
 
