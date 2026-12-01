@@ -81,11 +81,6 @@ class ProjectileManager {
       projectile.y += projectile.velocityY;
       projectile.lifetime--;
     }
-
-
-
-
-
   }
 
   filterProjectiles() {
@@ -107,6 +102,7 @@ class ProjectileManager {
   }
 
   collisionDetection(player, channel) {
+    if (player.dead) {return;}
     for (const projectile of this.internalProjectiles) {
       const dx = projectile.x - player.x;
       const dy = projectile.y - player.y;

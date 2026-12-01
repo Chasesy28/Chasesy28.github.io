@@ -48,7 +48,7 @@ let inGame = false;
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { Player } from "./player.js";
-import { Projectile, ProjectileManager } from "./projectile.js";
+import { ProjectileManager } from "./projectile.js";
 
 const SUPABASE_URL = "https://yjxxckovsoyosbzdfxyp.supabase.co";
 const SUPABASE_KEY = "sb_publishable__WLTJ9oaxErRvSAwjUVfZg_F6j90iJm";
@@ -120,7 +120,10 @@ myChannel.on(
 );
 myChannel.on(
   "presence",
-  { event: "leave" }, ({ key, leftPresences }) => {
+  { event: "leave" }, ({ key }) => {
+    if (!inGame) {
+      return;
+    }
     playerList = playerList.filter(remotePlayer => remotePlayer.id !== key);
     projectileManager.externalProjectiles = projectileManager.externalProjectiles.filter(p => p.ownerId !== key);
   }
@@ -220,10 +223,8 @@ function gameLoop() {
   message.push(player.sendPositionUpdate());
 
   for (const otherPlayer of playerList) {
-    if (!otherPlayer.dead) {
-      otherPlayer.draw(ctx);
-      projectileManager.collisionDetection(otherPlayer, myChannel);
-    }
+    otherPlayer.draw(ctx);
+    projectileManager.collisionDetection(otherPlayer, myChannel);
   }
 
   projectileManager.updateProjectiles();
@@ -245,7 +246,18 @@ function gameLoop() {
 
   frame++;
 
-  requestAnimationFrame(gameLoop);
+  if (player.dead) {
+    alert("You died!");
+    inGame = false;
+    startScreen.style.display = "block";
+    gameArea.style.display = "none";
+    player.health = 10;
+    player.dead = false;
+    player.x = gameArea.width / 2;
+    player.y = gameArea.height / 2;
+  } else {
+    requestAnimationFrame(gameLoop);
+  }
 }
 
 window.document.addEventListener("keydown", function (e) {

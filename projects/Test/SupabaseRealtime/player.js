@@ -1,5 +1,3 @@
-import { Projectile } from "./projectile.js";
-
 class Player {
   constructor(name, color) {
     this.name = name;
@@ -34,6 +32,7 @@ class Player {
   }
 
   draw(ctx) {
+    if (this.dead) {return;}
     ctx.globalAlpha = this.alpha;
     ctx.fillStyle = this.color;
     ctx.fillRect(this.x-(this.size/2), this.y-(this.size/2), this.size, this.size);
@@ -48,6 +47,7 @@ class Player {
   }
 
   move(controller, gameArea) {
+    if (this.dead) {return;}
     const speed = controller["`"].pressed ? this.sprintSpeed : this.speed;
     let moveX = 0;
     let moveY = 0;
@@ -84,6 +84,7 @@ class Player {
   }
 
   sendPositionUpdate() {
+    if (this.dead) {return [];}
     const message = {
       id: this.id,
       username: this.name,
@@ -96,6 +97,7 @@ class Player {
   }
 
   fireProjectile(projectileManager, mouseX, mouseY) {
+    if (this.dead) {return;}
     if (this.cooldown > 0) return;
 
     const angle = Math.atan2(mouseY - this.y, mouseX - this.x);
