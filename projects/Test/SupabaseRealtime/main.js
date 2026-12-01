@@ -105,6 +105,16 @@ myChannel.on(
   ({ payload }) => damage(payload),
 );
 myChannel.on(
+  "broadcast",
+  { event: "playerDied" }, () => {
+    for (const remotePlayer of playerList) {
+      if (remotePlayer.id === player.id) {
+        remotePlayer.dead = true;
+      }
+    }
+  }
+);
+myChannel.on(
   "presence",
   { event: "sync" }, () => {
     syncPresencePlayers();

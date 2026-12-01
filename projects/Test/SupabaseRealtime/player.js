@@ -19,7 +19,7 @@ class Player {
     this.y = y;
   }
 
-  takeDamage(damage) {
+  takeDamage(damage, channel) {
     this.health -= damage;
     this.alpha = 0.25;
     setTimeout(() => {
@@ -28,6 +28,14 @@ class Player {
     if (this.health <= 0) {
       this.health = 0;
       this.dead = true;
+      channel.send({
+        type: "broadcast",
+        event: "playerDied",
+        payload: {
+          playerId: this.id,
+          playerName: this.name,
+        },
+      });
     }
   }
 
