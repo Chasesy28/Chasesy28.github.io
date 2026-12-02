@@ -32,8 +32,7 @@ class Player {
         type: "broadcast",
         event: "playerDied",
         payload: {
-          playerId: this.id,
-          playerName: this.name,
+          id: this.id,
         },
       });
     }

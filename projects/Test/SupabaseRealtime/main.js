@@ -107,9 +107,9 @@ myChannel.on(
 );
 myChannel.on(
   "broadcast",
-  { event: "playerDied" }, () => {
+  { event: "playerDied" }, ({ payload }) => {
     for (const remotePlayer of playerList) {
-      if (remotePlayer.id === player.id) {
+      if (remotePlayer.id === payload.id) {
         remotePlayer.dead = true;
         alert(remotePlayer.name + " has died!");
       }
