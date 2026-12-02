@@ -111,6 +111,7 @@ myChannel.on(
     for (const remotePlayer of playerList) {
       if (remotePlayer.id === player.id) {
         remotePlayer.dead = true;
+        alert(remotePlayer.name + " has died!");
       }
     }
   }
