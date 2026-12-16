@@ -9,7 +9,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const player = new Player();
 
-const myChannel = supabase.channel("3dGame", {
+const channel = supabase.channel("3dGame", {
   config: {
     presence: {
       key: player.id,
