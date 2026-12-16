@@ -23,17 +23,17 @@ const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerH
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
+player.createPlayerCube(scene);
+renderer.domElement.addEventListener("click", () => { renderer.domElement.requestPointerLock(); });
+
+const mouseSensitivity = 0.002;
 
 let cameraYaw = 0;
 let cameraPitch = 0;
 
-const moveSpeed = -0.1;
-const mouseSensitivity = 0.002;
+camera.rotation.order = "YXZ";
+camera.rotation.set(cameraPitch, cameraYaw, 0);
 
-camera.rotation.y = cameraYaw;
-camera.rotation.x = cameraPitch;
-
-renderer.domElement.addEventListener("click", () => { renderer.domElement.requestPointerLock(); });
 window.document.addEventListener("mousemove", (e) => {
   if (document.pointerLockElement !== renderer.domElement) return;
 
@@ -47,17 +47,40 @@ window.document.addEventListener("mousemove", (e) => {
 
 const cube = createCube(0, 0, 0, 1, 1, 1, 0x00ff00, scene);
 
-camera.position.z = 5;
+const controller = {
+  W: { pressed: false },
+  w: { pressed: false },
+  A: { pressed: false },
+  a: { pressed: false },
+  S: { pressed: false },
+  s: { pressed: false },
+  D: { pressed: false },
+  d: { pressed: false },
+  "`": { pressed: false },
+  " ": { pressed: false },
+}
 
 function draw() {
-  cube.rotation.x += 0.01;
-  cube.rotation.y += 0.01;
-  player.draw();
-  camera.rotation.y = cameraYaw;
-  camera.rotation.x = cameraPitch;
+  camera.rotation.set(cameraPitch, cameraYaw, 0);
+  player.move(controller, camera);
+  player.jump(controller);
+  player.update();
+  camera.position.copy(player.cube.position);
   camera.updateProjectionMatrix();
   renderer.render(scene, camera);
   requestAnimationFrame(draw);
 }
 
 draw();
+
+window.document.addEventListener("keydown", function (e) {
+  if (controller[e.key]) {
+    controller[e.key].pressed = true;
+  }
+});
+
+window.document.addEventListener("keyup", function (e) {
+  if (controller[e.key]) {
+    controller[e.key].pressed = false;
+  }
+});
