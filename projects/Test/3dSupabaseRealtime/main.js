@@ -49,7 +49,7 @@ channel
   .on("presence", { event: "leave" }, ({ key }) => {
     removeOtherPlayer(key);
   })
-  .on("broadcast", { event: "update" }, ({ id, position }) => {
+  .on("broadcast", { event: "update" }, ({ payload: { id, position } }) => {
     otherPlayers.get(id)?.updatePosition(position);
   })
   .subscribe(async (status) => {
