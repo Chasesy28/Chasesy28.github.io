@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { Player } from './player.js';
+import { OtherPlayer } from './otherPlayers.js';
 import { createCube } from './library.js';
 
 const SUPABASE_URL = "https://yjxxckovsoyosbzdfxyp.supabase.co";
@@ -8,6 +9,15 @@ const SUPABASE_KEY = "sb_publishable__WLTJ9oaxErRvSAwjUVfZg_F6j90iJm";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const player = new Player();
+
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+player.createPlayerCube(scene);
+renderer.domElement.addEventListener("click", () => { renderer.domElement.requestPointerLock(); });
 
 const channel = supabase.channel("3dGame", {
   config: {
@@ -17,14 +27,73 @@ const channel = supabase.channel("3dGame", {
   }
 });
 
-// Set up the scene, camera, and renderer
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-const renderer = new THREE.WebGLRenderer();
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
-player.createPlayerCube(scene);
-renderer.domElement.addEventListener("click", () => { renderer.domElement.requestPointerLock(); });
+const otherPlayers = new Map();
+
+channel
+  .on("presence", { event: "sync" }, () => {
+    const presences = channel.presenceState();
+
+    for (const id of Object.keys(presences)) {
+      if (id !== player.id && !otherPlayers.has(id)) {
+        addOtherPlayer(id);
+      }
+    }
+
+    for (const id of otherPlayers.keys()) {
+      if (!presences[id]) removeOtherPlayer(id);
+    }
+  })
+  .on("presence", { event: "join" }, ({ key }) => {
+    if (key !== player.id) addOtherPlayer(key);
+  })
+  .on("presence", { event: "leave" }, ({ key }) => {
+    removeOtherPlayer(key);
+  })
+  .on("broadcast", { event: "update" }, ({ id, position }) => {
+    otherPlayers.get(id)?.updatePosition(position);
+  })
+  .subscribe(async (status) => {
+    if (status === "SUBSCRIBED") {
+      await channel.track({
+        position: {
+          x: player.cube.position.x,
+          y: player.cube.position.y,
+          z: player.cube.position.z,
+        },
+      });
+    }
+  });
+
+function addOtherPlayer(id) {
+  if (otherPlayers.has(id)) return;
+
+  const otherPlayer = new OtherPlayer(id);
+  otherPlayer.createOtherPlayerCube(scene);
+  otherPlayers.set(id, otherPlayer);
+}
+
+function removeOtherPlayer(id) {
+  const otherPlayer = otherPlayers.get(id);
+  if (!otherPlayer) return;
+
+  if (otherPlayer.cube) scene.remove(otherPlayer.cube);
+  otherPlayers.delete(id);
+}
+
+setInterval(async () => {
+  await channel.send({
+    type: "broadcast",
+    event: "update",
+    payload: {
+      id: player.id,
+      position: {
+        x: player.cube.position.x,
+        y: player.cube.position.y,
+        z: player.cube.position.z,
+      },
+    },
+  });
+}, 50);
 
 const mouseSensitivity = 0.002;
 
@@ -45,7 +114,7 @@ window.document.addEventListener("mousemove", (e) => {
   if (cameraPitch < -maxPitch) cameraPitch = -maxPitch;
 });
 
-const cube = createCube(0, 0, 0, 1, 1, 1, 0x00ff00, scene);
+const cube = createCube(3, 2, 5, 1, 1, 1, 0x00ff00, scene);
 
 const controller = {
   W: { pressed: false },
@@ -58,6 +127,7 @@ const controller = {
   d: { pressed: false },
   "`": { pressed: false },
   " ": { pressed: false },
+  g: { pressed: false },
 }
 
 function draw() {
@@ -66,6 +136,7 @@ function draw() {
   player.jump(controller);
   player.update();
   camera.position.copy(player.cube.position);
+  camera.position.addScaledVector(new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation), -4);
   camera.updateProjectionMatrix();
   renderer.render(scene, camera);
   requestAnimationFrame(draw);
