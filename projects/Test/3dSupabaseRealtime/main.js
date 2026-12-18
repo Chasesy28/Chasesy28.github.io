@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { Player } from './player.js';
 import { OtherPlayer } from './otherPlayers.js';
+import { block, semiSolidBlock } from './environment.js';
 import { createCube } from './library.js';
 
 const SUPABASE_URL = "https://yjxxckovsoyosbzdfxyp.supabase.co";
@@ -9,7 +10,6 @@ const SUPABASE_KEY = "sb_publishable__WLTJ9oaxErRvSAwjUVfZg_F6j90iJm";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const player = new Player();
-
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -114,7 +114,8 @@ window.document.addEventListener("mousemove", (e) => {
   if (cameraPitch < -maxPitch) cameraPitch = -maxPitch;
 });
 
-const cube = createCube(3, 2, 5, 1, 1, 1, 0x00ff00, scene);
+let environment = [];
+environment.push(new block(3, 2, 5, 1, 1, 1, 0x00ff00, scene));
 
 const controller = {
   W: { pressed: false },
@@ -134,7 +135,11 @@ function draw() {
   camera.rotation.set(cameraPitch, cameraYaw, 0);
   player.move(controller, camera);
   player.jump(controller);
+  const previousY = player.cube.position.y;
   player.update();
+  for (const block of environment) {
+    block.collision(player, previousY);
+  }
   camera.position.copy(player.cube.position);
   camera.position.addScaledVector(new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation), -4);
   camera.updateProjectionMatrix();

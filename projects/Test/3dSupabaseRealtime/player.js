@@ -13,7 +13,7 @@ export class Player {
   }
 
   createPlayerCube(scene) {
-    this.cube = createCube(0, 0, 0, 1, 1, 1, 0xff0000, scene);
+    this.cube = createCube(5, 0, 0, 1, 1, 1, 0xff0000, scene);
   }
 
   move(controller, camera) {
