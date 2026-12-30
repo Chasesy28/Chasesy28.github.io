@@ -109,14 +109,14 @@ let cameraPitch = 0;
 camera.rotation.order = "YXZ";
 camera.rotation.set(cameraPitch, cameraYaw, 0);
 
-if (isMobileDevice()) {
+/*if (isMobileDevice()) {
   alert("You are using a Mobile Device");
 } else {
   alert("You are using Desktop");
-}
+}*/
 
 window.document.addEventListener("mousemove", (e) => {
-  if (document.pointerLockElement !== renderer.domElement && !isMobileDevice()) return;
+  if (document.pointerLockElement !== renderer.domElement) return;
 
   cameraYaw -= e.movementX * mouseSensitivity;
   cameraPitch -= e.movementY * mouseSensitivity;
