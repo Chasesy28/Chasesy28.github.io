@@ -212,6 +212,9 @@ const attachKeyboardListeners = (win) => {
 };
 
 function startGame() {
+  alert("Currently this game is broken and I'm too lazy to fix it so I have disabled it. Don't try it because it will break your device.");
+  return;
+
   gameEnd = true;
   gameEnd = false;
 
