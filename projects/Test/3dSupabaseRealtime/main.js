@@ -116,7 +116,7 @@ if (isMobileDevice()) {
 }
 
 window.document.addEventListener("mousemove", (e) => {
-  if (document.pointerLockElement !== renderer.domElement) return;
+  if (document.pointerLockElement !== renderer.domElement && !isMobileDevice()) return;
 
   cameraYaw -= e.movementX * mouseSensitivity;
   cameraPitch -= e.movementY * mouseSensitivity;
