@@ -95,6 +95,12 @@ setInterval(async () => {
   });
 }, 50);
 
+function isMobileDevice() {
+  let details = navigator.userAgent;
+  let regexp = /android|iphone|kindle|ipad/i;
+  return regexp.test(details);
+}
+
 const mouseSensitivity = 0.002;
 
 let cameraYaw = 0;
@@ -102,6 +108,12 @@ let cameraPitch = 0;
 
 camera.rotation.order = "YXZ";
 camera.rotation.set(cameraPitch, cameraYaw, 0);
+
+if (isMobileDevice()) {
+  alert("You are using a Mobile Device");
+} else {
+  alert("You are using Desktop");
+}
 
 window.document.addEventListener("mousemove", (e) => {
   if (document.pointerLockElement !== renderer.domElement) return;
