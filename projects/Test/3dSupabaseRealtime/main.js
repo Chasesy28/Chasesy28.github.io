@@ -19,6 +19,24 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   1000,
 );
+/*const pointLight1 = new THREE.PointLight(0xffffff, 0.25);
+pointLight1.position.set(10, 10, 10);
+scene.add(pointLight1);
+const pointLight2 = new THREE.PointLight(0xffffff, 0.25);
+pointLight2.position.set(10, 10, 10);
+scene.add(pointLight2);
+const pointLight3 = new THREE.PointLight(0xffffff, 0.25);
+pointLight3.position.set(10, 10, 10);
+scene.add(pointLight3);
+const pointLight4 = new THREE.PointLight(0xffffff, 0.25);
+pointLight4.position.set(10, 10, 10);
+scene.add(pointLight4);
+const pointLight5 = new THREE.PointLight(0xffffff, 0.5);
+pointLight5.position.set(10, 10, 10);
+scene.add(pointLight5);
+const pointLight6 = new THREE.PointLight(0xffffff, 0.5);
+pointLight6.position.set(10, 10, 10);
+scene.add(pointLight6);*/
 
 const renderer = new THREE.WebGLRenderer();
 document.body.appendChild(renderer.domElement);
@@ -183,12 +201,20 @@ const environment = convertToObjects();
 function draw() {
   camera.rotation.set(cameraPitch, cameraYaw, 0);
   player.move(controller, camera);
-  player.jump(controller);
   const previousY = player.cube.position.y;
   player.update();
+
+  player.grounded = false;
   for (const block of environment) {
     block.collision(player, previousY);
   }
+  player.jump(controller);
+  /*pointLight1.position.copy(player.cube.position).add(new THREE.Vector3(1, 1, 1));
+  pointLight2.position.copy(player.cube.position).add(new THREE.Vector3(1, 1, -1));
+  pointLight3.position.copy(player.cube.position).add(new THREE.Vector3(-1, 1, -1));
+  pointLight4.position.copy(player.cube.position).add(new THREE.Vector3(-1, 1, 1));
+  pointLight5.position.copy(player.cube.position).add(new THREE.Vector3(0, 1, 0));
+  pointLight6.position.copy(player.cube.position).add(new THREE.Vector3(0, 0, 0));*/
   camera.position.copy(player.cube.position);
   camera.position.addScaledVector(new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation), -4);
   camera.updateProjectionMatrix();

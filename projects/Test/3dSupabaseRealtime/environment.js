@@ -1,5 +1,7 @@
 import { newBlock } from './blocks.js';
 import { scene } from './main.js';
+import { fillArray } from './library.js';
+import * as THREE from 'three';
 
 export function convertToObjects() {
   let objects = [];
@@ -14,11 +16,19 @@ export function convertToObjects() {
 }
 
 const layers = {
-  0: [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+  0: fillArray(10, fillArray(10, 1)),
+  1: [
+    fillArray(10, 1),
+    [1],
+    [1],
+    [1],
+    [1],
+    [1],
+    [1],
+    [1],
+    [1],
+    [1],
   ],
-  1: [],
   2: [],
   3: [],
   4: [
