@@ -13,7 +13,7 @@ export class Player {
   }
 
   createPlayerCube(scene) {
-    this.cube = createCube(5, 0, 0, 1, 1, 1, 0xff0000, scene);
+    this.cube = createCube(0, 1, 0, 1, 1, 1, 0xff0000, scene);
   }
 
   move(controller, camera) {
@@ -57,11 +57,11 @@ export class Player {
       this.activeDownForce = Math.min(this.activeDownForce, 0.5);
     }
     this.cube.position.y -= this.activeDownForce;
-    if (this.cube.position.y < 0) {
+    /*if (this.cube.position.y < 0) {
       this.cube.position.y = 0;
       this.activeUpForce = 0;
       this.activeDownForce = 0;
       this.grounded = true;
-    }
+    }*/
   }
 }

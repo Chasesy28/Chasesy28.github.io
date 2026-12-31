@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { Player } from './player.js';
 import { OtherPlayer } from './otherPlayers.js';
-import { block, semiSolidBlock } from './environment.js';
+import { block, semiSolidBlock } from './blocks.js';
+import { convertToObjects } from './environment.js';
 import { createCube } from './library.js';
 
 const SUPABASE_URL = "https://yjxxckovsoyosbzdfxyp.supabase.co";
@@ -11,13 +12,50 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const player = new Player();
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+export const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000,
+);
+
 const renderer = new THREE.WebGLRenderer();
-renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
+renderer.domElement.addEventListener("click", () => {
+  renderer.domElement.requestPointerLock();
+});
+
+function resizeCanvas() {
+  const width = Math.max(
+    1,
+    window.visualViewport?.width || window.innerWidth,
+  );
+  const height = Math.max(
+    1,
+    window.visualViewport?.height || window.innerHeight,
+  );
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(width, height, false);
+
+  renderer.domElement.style.width = "100dvw";
+  renderer.domElement.style.height = "100dvh";
+
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", resizeCanvas);
+}
+
+window.addEventListener("orientationchange", resizeCanvas);
+
 player.createPlayerCube(scene);
-renderer.domElement.addEventListener("click", () => { renderer.domElement.requestPointerLock(); });
 
 const channel = supabase.channel("3dGame", {
   config: {
@@ -126,9 +164,6 @@ window.document.addEventListener("mousemove", (e) => {
   if (cameraPitch < -maxPitch) cameraPitch = -maxPitch;
 });
 
-let environment = [];
-environment.push(new block(3, 2, 5, 1, 1, 1, 0x00ff00, scene));
-
 const controller = {
   W: { pressed: false },
   w: { pressed: false },
@@ -142,6 +177,8 @@ const controller = {
   " ": { pressed: false },
   g: { pressed: false },
 }
+
+const environment = convertToObjects();
 
 function draw() {
   camera.rotation.set(cameraPitch, cameraYaw, 0);
